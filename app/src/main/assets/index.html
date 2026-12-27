@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#103e38"><meta name="description" content="Seu diário pessoal de peso e evolução.">
+<title>Peso em Dia • Diário de peso</title>
+<link rel="stylesheet" href="./style.css"><link rel="icon" href="./icon.png">
+</head>
+<body>
+<header class="top"><div class="top-inner"><a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><div>Peso <strong>em Dia</strong><small>Seu diário de peso</small></div></a><span class="private"><span class="lock" aria-hidden="true">●</span> Dados neste aparelho</span></div></header>
+<main id="inicio">
+<section class="intro"><div><p class="eyebrow" id="todayLabel"></p><h1>Minha evolução</h1><p>Acompanhe suas medidas, um dia de cada vez.</p></div><a class="primary action" href="#registro">＋ Registrar peso</a></section>
+<div id="storageAlert" role="alert" class="alert" hidden></div>
+<section class="overview" aria-label="Resumo dos registros">
+<article class="metric feature"><span>Último peso</span><div class="value"><span id="latestWeight">—</span><small>kg</small></div><p id="latestDate">Nenhum registro</p></article>
+<article class="metric"><span>Peso inicial</span><div class="value"><span id="firstWeight">—</span><small>kg</small></div><p id="firstDate">Primeira medição</p></article>
+<article class="metric"><span>Variação total</span><div class="value"><span id="totalDelta">—</span><small>kg</small></div><p>Desde o primeiro registro</p></article>
+<article class="metric"><span>Última variação</span><div class="value"><span id="lastDelta">—</span><small>kg</small></div><p>Em relação à medição anterior</p></article>
+</section>
+<div class="dashboard">
+<section class="panel chart-panel" aria-labelledby="chartTitle"><div class="panel-top"><div><h2 id="chartTitle">Evolução do peso</h2><p>Medidas ao longo do tempo</p></div><div class="periods" role="group" aria-label="Período do gráfico"><button data-period="7" type="button">7D</button><button data-period="30" type="button">30D</button><button data-period="90" type="button">90D</button><button data-period="all" type="button" class="selected" aria-pressed="true">Tudo</button></div></div>
+<div class="chart-area" id="chartArea"><canvas id="chart" role="img" aria-label="Gráfico de peso" hidden></canvas><div class="empty-chart" id="chartEmpty"><div class="chart-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></div><strong>Seu gráfico começa aqui</strong><span>Adicione seu primeiro registro para acompanhar a evolução.</span></div></div>
+<div class="chart-footer"><span><span class="legend"></span> Peso registrado</span><span id="chartSummary" aria-live="polite">0 medições</span></div>
+</section>
+<section class="panel entry-panel" id="registro" aria-labelledby="formTitle"><div class="panel-top"><div><h2 id="formTitle">Registrar peso</h2><p>Salve sua medição e o que quiser lembrar.</p></div><span class="entry-symbol" aria-hidden="true">＋</span></div>
+<form id="entryForm"><label for="date">Data</label><input id="date" name="date" type="date" required min="1900-01-01"><label for="weight">Peso (kg)</label><div class="weight-field"><input id="weight" name="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 82,50" required maxlength="8"><span>kg</span></div><label for="note">Anotações <span class="optional">opcional</span></label><textarea id="note" name="note" rows="4" maxlength="2000" placeholder="Como foi o dia? Atividades, rotina, observações..."></textarea><div class="note-count" id="noteCount">0 / 2.000</div><p id="formError" class="error" role="alert" hidden></p><button type="submit" class="primary full" id="saveBtn">Salvar registro</button><button type="button" class="secondary full" id="cancelEdit" hidden>Cancelar edição</button></form>
+</section>
+</div>
+<section class="panel history" aria-labelledby="historyTitle"><div class="panel-top"><div><h2 id="historyTitle">Histórico de registros</h2><p id="historyCount">Nenhuma medição cadastrada</p></div><button type="button" class="secondary compact" id="csvBtn">Exportar CSV</button></div>
+<div class="history-controls"><input type="search" id="search" aria-label="Pesquisar registros" placeholder="Buscar data ou anotação"><select id="historyOrder" aria-label="Ordenar histórico"><option value="newest">Mais recentes</option><option value="oldest">Mais antigos</option></select></div>
+<div id="historyList"></div><div id="historyEmpty" class="history-empty"><strong>Nenhum registro ainda</strong><p>Suas medições e anotações aparecerão aqui.</p></div></section>
+<section class="panel data-panel" aria-labelledby="dataTitle"><div><h2 id="dataTitle">Seus dados</h2><p>Os registros ficam no armazenamento privado do aplicativo, neste aparelho. Baixe um backup para guardar uma cópia ou transferir seus dados.</p></div><div class="data-actions"><button type="button" class="secondary" id="backupBtn">Baixar backup</button><button type="button" class="secondary" id="importBtn">Importar backup</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></section>
+</main><footer>Peso em Dia · Diário pessoal</footer>
+<dialog id="confirmDialog"><form method="dialog"><h2 id="dialogTitle"></h2><p id="dialogText"></p><div class="dialog-actions"><button class="secondary" value="cancel">Cancelar</button><button id="dialogAccept" class="primary" value="ok">Confirmar</button></div></form></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="./app.mjs"></script>
+</body></html>

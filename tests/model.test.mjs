@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as m from '../app/src/main/assets/model.mjs';
+const now='2026-12-27';
+const a={date:'2026-12-01',weight:85.25,note:'Início'};
+const b={date:'2026-12-27',weight:84.1,note:'Caminhada'};
+test('peso: aceita vírgula, ponto e até duas casas; rejeita inválidos',()=>{assert.equal(m.parseWeight('82,50'),82.5);assert.equal(m.parseWeight('82.15'),82.15);for(const v of ['','0','-1','abc','1e3','82.123','1.000,01','1001','NaN'])assert.equal(m.parseWeight(v),null);});
+test('datas: rejeita futuro, datas inexistentes e formato incorreto',()=>{assert.equal(m.validDate(now,now),true);assert.equal(m.validDate('2024-02-29',now),true);for(const d of ['2026-02-29','2026-12-28','2026-13-01','27/12/2026','1899-01-01'])assert.equal(m.validDate(d,now),false);});
+test('salvar e ordenar; substituir data existente sem duplicar',()=>{let data=m.upsert([],b,null,now);data=m.upsert(data,a,null,now);assert.deepEqual(data,[a,b]);data=m.upsert(data,{...a,weight:'85,50'},null,now);assert.equal(data.length,2);assert.equal(data[0].weight,85.5);});
+test('edição de data remove original; exclusão preserva demais',()=>{const updated=m.upsert([a,b],{...a,date:'2026-12-03'},a.date,now);assert.deepEqual(updated.map(x=>x.date),['2026-12-03',b.date]);assert.deepEqual(m.removeEntry(updated,b.date),[updated[0]]);});
+test('estatísticas: resumo vazio, registro único, múltiplos e média',()=>{assert.equal(m.stats([]).latest,null);assert.equal(m.stats([a]).delta,null);const s=m.stats([b,a]);assert.equal(s.first,a);assert.equal(s.latest,b);assert.equal(s.delta,-1.15);assert.equal(s.previousDelta,-1.15);assert.equal(s.average,84.68);});
+test('período inclusivo baseado em datas do calendário',()=>{assert.deepEqual(m.periodEntries([a,b],'7',now),[b]);assert.deepEqual(m.periodEntries([a,b],'30',now),[a,b]);assert.deepEqual(m.periodEntries([b,a],'all',now),[a,b]);});
+test('backup: roundtrip, dados inválidos, duplicados e versão incorreta',()=>{assert.deepEqual(m.decodeBackup(m.encodeBackup([b,a]),now),[a,b]);assert.throws(()=>m.decodeBackup('abc',now));assert.throws(()=>m.decodeBackup(JSON.stringify({version:2,entries:[]}),now));assert.throws(()=>m.decodeBackup(m.encodeBackup([a,a]),now));assert.throws(()=>m.decodeBackup(m.encodeBackup([{...a,weight:-10}]),now));});
+test('merge substitui apenas datas coincidentes',()=>{assert.deepEqual(m.mergeEntries([a,b],[{...b,note:'atualizado'}]),[a,{...b,note:'atualizado'}]);});
+test('CSV usa separadores, escapa aspas, multiline e fórmulas',()=>{const s=m.csv([{...a,note:'=HYPERLINK("x")\noutra linha'}]);assert.ok(s.includes('85,25'));assert.ok(s.includes('"\'=HYPERLINK(""x"")\noutra linha"'));});
+test('nota excessiva e data inválida não passam na validação',()=>{assert.throws(()=>m.validateEntry({...a,note:'a'.repeat(2001)},now));assert.throws(()=>m.validateEntry({...a,date:'2027-01-01'},now));});
+test('escala do gráfico não divide por zero com pesos iguais',()=>{assert.equal(m.chartScale([]),null);for(const set of [[a],[a,{...b,weight:a.weight}],[a,b]]){const s=m.chartScale(set);assert.ok(s.high>s.low);assert.ok(s.step>0);assert.ok(set.every(e=>e.weight>=s.low&&e.weight<=s.high));}});
