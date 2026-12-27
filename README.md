@@ -1,6 +1,6 @@
 # Peso em Dia — Android
 
-Aplicativo instalável Android de diário de peso, em português. Funciona offline, sem depender do site nem exigir internet. Os arquivos da interface são incorporados ao APK e os dados ficam no armazenamento privado local do aplicativo.
+Aplicativo instalável Android de diário de peso, em português. Funciona offline, sem depender do site nem exigir internet. Os arquivos da interface são incorporados ao APK e os dados ficam no armazenamento privado local do aplicativo (SharedPreferences, com gravação síncrona).
 
 ## Recursos
 - Um registro de peso por data; inserir, editar e excluir com confirmação.

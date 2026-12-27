@@ -4,17 +4,18 @@ const dateFmt=d=>d.split('-').reverse().join('/');
 const signed=n=>n===null?'—':(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
 let entries=[], editing=null, period='all', storageOkay=true, toastTimer, confirmBusy=false;
 const form=$('entryForm'), date=$('date'), weight=$('weight'), note=$('note');
+const nativeStorage=window.AndroidBridge && typeof window.AndroidBridge.loadEntries==='function' && typeof window.AndroidBridge.storeEntries==='function';
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
 function alertStorage(message){$('storageAlert').hidden=false;$('storageAlert').textContent=message;}
 try {
- const raw=localStorage.getItem(STORAGE_KEY);
+ const raw=nativeStorage?window.AndroidBridge.loadEntries():localStorage.getItem(STORAGE_KEY);
  if(raw) entries=decodeBackup(raw);
 } catch(e) {
  storageOkay=false;alertStorage('Não foi possível ler seus dados salvos. Os registros não serão sobrescritos. Verifique se o navegador permite armazenamento local.');
 }
 function save(next) {
  if(!storageOkay){toast('Armazenamento indisponível. Nenhuma alteração foi salva.');return false;}
- try {localStorage.setItem(STORAGE_KEY,encodeBackup(next));entries=next;return true;}
+ try {const data=encodeBackup(next);if(nativeStorage){if(!window.AndroidBridge.storeEntries(data))throw new Error('Falha no armazenamento');}else localStorage.setItem(STORAGE_KEY,data);entries=next;return true;}
  catch {alertStorage('Não foi possível salvar. Verifique o espaço e as permissões do navegador. Seus registros anteriores foram preservados.');return false;}
 }
 function confirm(title,details,accept='Confirmar',danger=false){

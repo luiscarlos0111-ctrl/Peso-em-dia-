@@ -104,6 +104,16 @@ public final class MainActivity extends Activity {
             new ByteArrayInputStream(reason.getBytes(StandardCharsets.UTF_8)));
     }
     private final class AndroidBridge {
+        @JavascriptInterface public String loadEntries() {
+            return getSharedPreferences("diary", MODE_PRIVATE).getString("entries_json", "");
+        }
+        @JavascriptInterface public boolean storeEntries(String json) {
+            if (json == null || json.length() > 10_000_000) return false;
+            try {
+                return getSharedPreferences("diary", MODE_PRIVATE).edit()
+                    .putString("entries_json", json).commit();
+            } catch (RuntimeException e) { return false; }
+        }
         @JavascriptInterface public void saveFile(String name, String mime, String data) {
             if (name == null || data == null || mime == null
                 || !name.matches("Peso_em_Dia[_a-zA-Z0-9-]*\\.(csv|json)")
